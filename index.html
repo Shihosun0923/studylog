@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Study Log</title>
+<style>
+:root{--bg:#f6f7f8;--panel:#fff;--ink:#20242a;--muted:#7b838d;--line:#e7e9ec;--accent:#344b66;--soft:#edf1f5;--green:#36745c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:white}button.secondary{background:var(--soft);color:var(--ink)}button.ghost{background:transparent;color:var(--muted);padding:6px 9px}button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:980px;margin:auto;padding:28px 20px 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.brand{font-size:18px;font-weight:650;letter-spacing:.02em}.date{color:var(--muted);font-size:13px}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:24px;overflow:auto}nav button{background:none;color:var(--muted);border-radius:0;padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap}nav button.active{color:var(--ink);border-color:var(--accent);font-weight:600}
+h1{font-size:28px;font-weight:620;margin:0 0 5px}h2{font-size:16px;margin:0 0 14px;font-weight:650}.sub{color:var(--muted);font-size:13px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.home-grid{grid-template-columns:minmax(320px,1fr) minmax(300px,.95fr);align-items:start}.home-timer{position:sticky;top:16px}.side-banners .panel{margin-bottom:12px}.banner p{margin:0 0 12px}.banner button{font-size:13px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:var(--soft);border-radius:12px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:23px;font-weight:620;margin-top:3px}
+.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task .name{flex:1;min-width:0}.task .name.done{text-decoration:line-through;color:var(--muted)}.meta{color:var(--muted);font-size:12px}.dot{width:18px;height:18px;border:1px solid #b9c0c8;border-radius:50%;background:white;padding:0;flex:none}.dot.checked{background:var(--green);border-color:var(--green);color:white;font-size:12px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:#8b9caf}.formrow{display:grid;grid-template-columns:1fr 130px auto;gap:8px}.timer{text-align:center;padding:22px 10px}.time{font-size:52px;letter-spacing:.04em;font-weight:550;font-variant-numeric:tabular-nums;margin:8px 0}.timer-actions{display:flex;justify-content:center;gap:8px;margin-top:16px}.pill{border-radius:99px;background:var(--soft);color:var(--muted);padding:5px 10px;font-size:12px}.tabs{display:flex;justify-content:center;gap:6px}.tabs button{font-size:12px;padding:7px 10px}.tabs button.selected{background:var(--accent);color:white}
+.hidden{display:none!important}.empty{color:var(--muted);font-size:13px;padding:16px 0}.record{padding:12px 0;border-bottom:1px solid var(--line)}.record:last-child{border:0}.record strong{font-weight:600}.recordgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}.muted{color:var(--muted)}.small{font-size:12px}.bar{height:7px;background:var(--soft);border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;background:var(--green);width:0}.footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
+@media(max-width:700px){.home-grid{grid-template-columns:1fr}.home-timer{position:static}.wrap{padding:20px 14px 44px}.grid{grid-template-columns:1fr}.formrow{grid-template-columns:1fr 100px}.formrow button{grid-column:1/-1}.time{font-size:46px}.top{margin-bottom:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">Study Log</div><div class="date" id="today"></div></header>
+<nav>
+<button class="active" data-page="home">ホーム</button><button data-page="tasks">タスク</button><button data-page="focus">タイマー</button><button data-page="records">記録</button><button data-page="knowledge">公式・メモ</button>
+</nav>
+<main>
+<section id="home" class="page">
+<h1>今日の学習</h1><p class="sub">やることを決めて、あとは学習に集中。</p>
+<div class="grid home-grid">
+<div>
+<div class="panel timer home-timer"><div class="row between"><h2>Focus Timer</h2><span class="pill" id="timerModeLabel">自由計測</span></div>
+<div class="tabs"><button class="selected" id="homeFreeTab" onclick="setMode('free')">自由</button><button class="secondary" id="homePomoTab" onclick="setMode('pomo')">ポモドーロ</button><button class="secondary" id="homeTargetTab" onclick="setMode('target')">目標</button></div>
+<div class="muted small" id="activeTaskLabel">タスク未選択</div><div class="time" id="clockHome">00:00</div><div class="timer-actions"><button onclick="toggleTimer()">開始 / 一時停止</button><button class="secondary" onclick="stopTimer()">終了して記録</button></div>
+<div id="homeTargetSettings" class="hidden" style="max-width:150px;margin:12px auto"><input type="number" min="1" value="30" id="homeTargetMinutes" aria-label="目標時間（分）"></div>
+<div style="max-width:360px;margin:12px auto 0;text-align:left"><label class="small muted">取り組むタスク</label><select id="homeTimerTask" onchange="syncTaskFromHome()"><option value="">タスクを選択（任意）</option></select></div>
+</div>
+<div class="panel"><h2>学習時間</h2><div class="stats"><div class="stat"><small>今日</small><strong id="todayTime">0分</strong></div><div class="stat"><small>今週</small><strong id="weekTime">0分</strong></div></div></div>
+</div>
+<div class="side-banners">
+<div class="panel banner"><div class="row between"><h2>① 課題・学習管理</h2><span class="pill">TASKS</span></div><p class="small muted">やることを追加して、進み具合と学習時間を記録。</p><div id="homeTasks"></div><button class="secondary" onclick="showPage('tasks')">課題を管理する</button></div>
+<div class="panel banner"><div class="row between"><h2>② AI 学習アシスタント</h2><span class="pill">PLANNER</span></div><p class="small muted">今後、過去の学習時間や達成状況から、課題にかかる時間を予測する機能を追加予定。</p><button class="secondary" onclick="showPage('records')">学習データを見る</button></div>
+<div class="panel banner"><div class="row between"><h2>③ 公式・覚えること</h2><span class="pill">KNOWLEDGE</span></div><div id="homeKnowledge"></div><button class="secondary" onclick="showPage('knowledge')">公式・メモを開く</button></div>
+<div class="panel"><h2>最近の記録</h2><div id="homeRecords"></div></div>
+</div>
+</div>
+</section>
+<section id="tasks" class="page hidden">
+<h1>タスク</h1><p class="sub">タイトルだけでも追加できます。詳細は必要なときだけ。</p>
+<div class="panel"><h2>タスクを追加</h2><div class="formrow"><input id="taskTitle" placeholder="例：数学のワーク p.42〜45"><select id="taskSubject"><option value="">教科（任意）</option><option>国語</option><option>数学</option><option>英語</option><option>理科</option><option>社会</option><option>その他</option></select><button onclick="addTask()">追加</button></div></div>
+<div class="panel"><div class="row between"><h2>未完了</h2><span class="pill" id="remainingCount">0件</span></div><div id="openTasks"></div></div>
+<div class="panel"><h2>完了</h2><div id="doneTasks"></div></div>
+</section>
+<section id="focus" class="page hidden">
+<h1>タイマー</h1><p class="sub">自由計測かポモドーロを選択。タスクに紐づけると時間を自動で記録します。</p>
+<div class="panel timer">
+<div class="tabs"><button class="selected" id="freeTab" onclick="setMode('free')">自由計測</button><button id="pomoTab" class="secondary" onclick="setMode('pomo')">ポモドーロ</button><button id="targetTab" class="secondary" onclick="setMode('target')">目標時間</button></div>
+<div style="max-width:360px;margin:18px auto;text-align:left"><label class="small muted">取り組むタスク</label><select id="timerTask" onchange="updateActiveTask()"><option value="">タスクを選択（任意）</option></select></div>
+<div class="time" id="clockMain">00:00</div><div class="muted small" id="timerHint">経過時間を計測します</div>
+<div class="timer-actions"><button id="mainStart" onclick="toggleTimer()">開始</button><button class="secondary" onclick="stopTimer()">終了して記録</button><button class="secondary" onclick="resetTimer()">リセット</button></div>
+<div id="targetSettings" class="hidden" style="max-width:180px;margin:16px auto"><label class="small muted">目標（分）</label><input type="number" min="1" value="30" id="targetMinutes" onchange="resetTimer()"></div>
+</div>
+<div class="panel"><h2>使い方</h2><p class="muted small">終了すると実際の学習時間が記録されます。タスクを選んでいない場合も、学習記録として保存できます。</p></div>
+</section>
+<section id="records" class="page hidden">
+<h1>学習記録</h1><p class="sub">記録は自動。点数や集中度はあとから任意で追加できます。</p>
+<div class="panel"><h2>テスト・学習を記録</h2><div class="recordgrid">
+<div class="full"><input id="recTitle" placeholder="例：数学 模試、英単語テスト"></div>
+<div><label class="small muted">教科（任意）</label><select id="recSubject"><option value="">未選択</option><option>国語</option><option>数学</option><option>英語</option><option>理科</option><option>社会</option><option>その他</option></select></div>
+<div><label class="small muted">所要時間（分）</label><input id="recMinutes" type="number" min="0" placeholder="任意"></div>
+<div><label class="small muted">得点</label><input id="recScore" type="number" min="0" placeholder="任意"></div>
+<div><label class="small muted">満点</label><input id="recMax" type="number" min="1" placeholder="任意"></div>
+<div><label class="small muted">集中度（任意）</label><select id="recFocus"><option value="">未選択</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></div>
+<div><label class="small muted">理解度（任意）</label><select id="recUnderstand"><option value="">未選択</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option><option value="5">5 / 5</option></select></div>
+<div class="full"><input id="recNote" placeholder="ひとこと（任意）"></div>
+<div class="full"><button onclick="addRecord()">記録する</button></div>
+</div></div>
+<div class="panel"><h2>これまでの記録</h2><div id="allRecords"></div></div>
+</section>
+<section id="knowledge" class="page hidden">
+<h1>公式・メモ</h1><p class="sub">よく使う知識を、自分用にまとめる場所。</p>
+<div class="panel"><h2>メモを追加</h2><p class="small muted">基本公式・確認メモを最初から収録。自分用の項目も自由に追加・編集できます。</p><div style="display:grid;gap:8px"><input id="noteTitle" placeholder="タイトル（例：二次方程式の解の公式）"><select id="noteSubject"><option>数学</option><option>理科</option><option>英語</option><option>国語</option><option>社会</option><option>その他</option></select><textarea id="noteBody" rows="3" placeholder="公式・要点・自分の覚え方など"></textarea><button onclick="addNote()">保存</button></div></div>
+<div id="notesList" class="panel"><h2>保存したメモ</h2></div>
+</section>
+</main>
+<div class="footer">Study Log · データはこのブラウザ内に保存されます</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let tasks=load('sl_tasks',[]),records=load('sl_records',[]),notes=load('sl_notes',null);
+if(!notes){notes=[
+{id:'base-math1',title:'正負の数・文字式',subject:'数学',body:'【分配法則】a(b+c)=ab+ac\n【指数】a²=a×a\n【乗除の符号】同符号なら＋、異符号なら−'},
+{id:'base-math2',title:'一次関数',subject:'数学',body:'【式】y=ax+b\n【変化の割合】yの増加量÷xの増加量\n【傾き】a、【切片】b'},
+{id:'base-math3',title:'図形の面積・体積',subject:'数学',body:'【三角形】底辺×高さ÷2\n【平行四辺形】底辺×高さ\n【円】πr²\n【円柱】底面積×高さ'},
+{id:'base-math4',title:'平方根・二次方程式',subject:'数学',body:'【平方根】√a は2乗すると a になる正の数（a>0）\n【解の公式】ax²+bx+c=0 のとき x=(-b±√(b²-4ac))/(2a)'},
+{id:'base-sci1',title:'速さ・密度・圧力',subject:'理科',body:'【速さ】距離÷時間\n【密度】質量÷体積\n【圧力】力÷面積'},
+{id:'base-sci2',title:'電流・電圧・抵抗',subject:'理科',body:'【オームの法則】V=RI\n電圧(V)=抵抗(Ω)×電流(A)\n【電力】P=VI'},
+{id:'base-sci3',title:'力・仕事',subject:'理科',body:'【仕事】力(N)×力の向きに動いた距離(m)\n【仕事率】仕事(J)÷時間(s)'},
+{id:'base-eng1',title:'英語の基本文型',subject:'英語',body:'【現在形】主語 + 動詞\n【過去形】主語 + 過去形\n【現在進行形】主語 + am/is/are + 動詞ing\n【未来】will + 動詞の原形 / be going to + 動詞の原形'},
+{id:'base-eng2',title:'疑問文・否定文',subject:'英語',body:'【be動詞】be動詞を主語の前へ／notを後ろへ\n【一般動詞】Do/Does/Didを使う。否定はdo not/does not/did not + 動詞の原形'},
+{id:'base-soc1',title:'社会の確認メモ',subject:'社会',body:'授業で習った年代・出来事・用語を、自分の言葉でまとめよう。'},
+{id:'base-jpn1',title:'国語・読解の確認メモ',subject:'国語',body:'【指示語】何を指すか直前・直後から確認\n【接続語】前後の段落の関係を確認\n授業で出てきた表現技法や文法を追記しよう。'}
+];save()}
+let mode='free',running=false,elapsed=0,startedAt=null,tick=null,activeRecordTask='',pomoBreak=false;
+const save=()=>{localStorage.setItem('sl_tasks',JSON.stringify(tasks));localStorage.setItem('sl_records',JSON.stringify(records));localStorage.setItem('sl_notes',JSON.stringify(notes))};
+const todayKey=()=>new Date().toISOString().slice(0,10);
+$('today').textContent=new Date().toLocaleDateString('ja-JP',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));$(p).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function addTask(){let title=$('taskTitle').value.trim();if(!title)return;tasks.unshift({id:crypto.randomUUID(),title,subject:$('taskSubject').value,done:false,created:Date.now()});$('taskTitle').value='';$('taskSubject').value='';save();render()}
+$('taskTitle').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
+function completeTask(id){let t=tasks.find(x=>x.id===id);if(t){t.done=!t.done;t.completed=t.done?Date.now():null;save();render()}}
+function deleteTask(id){tasks=tasks.filter(x=>x.id!==id);save();render()}
+function taskMarkup(t){return `<div class="task"><button class="dot ${t.done?'checked':''}" onclick="completeTask('${t.id}')">${t.done?'✓':''}</button><div class="name ${t.done?'done':''}">${esc(t.title)}<div class="meta">${esc(t.subject||'教科未設定')}</div></div>${!t.done?`<button class="secondary small" onclick="chooseTask('${t.id}')">開始</button>`:''}<button class="ghost" onclick="deleteTask('${t.id}')" aria-label="削除">×</button></div>`}
+function chooseTask(id){$('timerTask').value=id;updateActiveTask();showPage('focus')}
+function renderTasks(){let open=tasks.filter(t=>!t.done),done=tasks.filter(t=>t.done);$('homeTasks').innerHTML=open.slice(0,5).map(taskMarkup).join('')||'<div class="empty">タスクはありません。まずはひとつ追加してみよう。</div>';$('openTasks').innerHTML=open.map(taskMarkup).join('')||'<div class="empty">未完了のタスクはありません。</div>';$('doneTasks').innerHTML=done.map(taskMarkup).join('')||'<div class="empty">完了したタスクはまだありません。</div>';$('remainingCount').textContent=open.length+'件';let taskOptions='<option value="">タスクを選択（任意）</option>'+open.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('');$('timerTask').innerHTML=taskOptions;if($('homeTimerTask'))$('homeTimerTask').innerHTML=taskOptions}
+function setMode(m){if(running)stopTimer();mode=m;elapsed=0;pomoBreak=false;['free','pomo','target'].forEach(x=>{$(x+'Tab').className=x===m?'selected':'secondary'});$('targetSettings').classList.toggle('hidden',m!=='target');$('timerModeLabel').textContent=m==='free'?'自由計測':m==='pomo'?'ポモドーロ':'目標時間';
+['free','pomo','target'].forEach(x=>{let el=$('home'+x.charAt(0).toUpperCase()+x.slice(1)+'Tab');if(el)el.className=x===m?'selected':'secondary'});
+$('homeTargetSettings').classList.toggle('hidden',m!=='target');$('timerHint').textContent=m==='free'?'経過時間を計測します':m==='pomo'?'25分集中・5分休憩':'設定した時間を目安にします';updateClock()}
+function updateActiveTask(){$('activeTaskLabel').textContent=$('timerTask').selectedOptions[0]?.text||'タスク未選択';if($('homeTimerTask'))$('homeTimerTask').value=$('timerTask').value}
+function syncTaskFromHome(){$('timerTask').value=$('homeTimerTask').value;updateActiveTask()}
+function duration(){return mode==='target'?Math.max(1,Number($('homeTargetMinutes').value)||Number($('targetMinutes').value)||30)*60:mode==='pomo'?(pomoBreak?300:1500):null}
+function toggleTimer(){if(running){elapsed+=Math.floor((Date.now()-startedAt)/1000);running=false;clearInterval(tick);$('mainStart').textContent='再開';renderClock();return}running=true;startedAt=Date.now();$('mainStart').textContent='一時停止';tick=setInterval(()=>{renderClock();if(mode!=='free'&&elapsed+Math.floor((Date.now()-startedAt)/1000)>=duration()){if(mode==='pomo'&&!pomoBreak){elapsed=0;pomoBreak=true;startedAt=Date.now();$('timerHint').textContent='休憩時間です';}else{stopTimer()}}},500)}
+function currentSeconds(){return elapsed+(running?Math.floor((Date.now()-startedAt)/1000):0)}
+function renderClock(){let s=currentSeconds();if(mode!=='free'&&duration()!==null)s=Math.max(0,duration()-s);let v=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('clockMain').textContent=v;$('clockHome').textContent=String(Math.floor(currentSeconds()/60)).padStart(2,'0')+':'+String(currentSeconds()%60).padStart(2,'0')}
+function updateClock(){renderClock()}
+function resetTimer(){running=false;clearInterval(tick);elapsed=0;$('mainStart').textContent='開始';updateClock()}
+function stopTimer(){if(!running&&elapsed===0)return;let secs=currentSeconds();if(running){running=false;clearInterval(tick)}if(!pomoBreak&&secs>=30){let task=tasks.find(t=>t.id===$('timerTask').value);records.unshift({id:crypto.randomUUID(),title:task?task.title:'自由学習',subject:task?.subject||'',minutes:Math.max(1,Math.round(secs/60)),date:Date.now(),source:'timer'});save()}elapsed=0;pomoBreak=false;$('mainStart').textContent='開始';$('timerHint').textContent='計測を終了しました。記録を保存しました。';render();updateClock()}
+function addRecord(){let title=$('recTitle').value.trim()||'学習記録';let r={id:crypto.randomUUID(),title,subject:$('recSubject').value,minutes:Number($('recMinutes').value)||0,score:$('recScore').value===''?null:Number($('recScore').value),max:$('recMax').value===''?null:Number($('recMax').value),focus:$('recFocus').value===''?null:Number($('recFocus').value),understand:$('recUnderstand').value===''?null:Number($('recUnderstand').value),note:$('recNote').value,date:Date.now(),source:'manual'};records.unshift(r);['recTitle','recMinutes','recScore','recMax','recNote'].forEach(id=>$(id).value='');['recSubject','recFocus','recUnderstand'].forEach(id=>$(id).selectedIndex=0);save();render()}
+function addNote(){let title=$('noteTitle').value.trim(),body=$('noteBody').value.trim();if(!title||!body)return;notes.unshift({id:crypto.randomUUID(),title,body,subject:$('noteSubject').value});$('noteTitle').value='';$('noteBody').value='';save();render()}
+function deleteNote(id){notes=notes.filter(n=>n.id!==id);save();render()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmtDate(d){return new Date(d).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})}
+function recordMarkup(r){let extras=[];if(r.minutes)extras.push(r.minutes+'分');if(r.score!==null&&r.score!==undefined)extras.push(r.score+(r.max!==null&&r.max!==undefined?'/'+r.max+'点':'点'));if(r.focus)extras.push('集中 '+r.focus+'/5');if(r.understand)extras.push('理解 '+r.understand+'/5');return `<div class="record"><div class="row between"><strong>${esc(r.title)}</strong><span class="meta">${fmtDate(r.date)}</span></div><div class="meta">${esc(r.subject||'')} ${extras.join(' · ')}</div>${r.note?`<div class="small muted">${esc(r.note)}</div>`:''}</div>`}
+function renderRecords(){$('homeRecords').innerHTML=records.slice(0,3).map(recordMarkup).join('')||'<div class="empty">記録はまだありません。</div>';$('allRecords').innerHTML=records.map(recordMarkup).join('')||'<div class="empty">記録はまだありません。</div>'}
+function renderStats(){let now=new Date(),start=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),week=new Date(now);week.setDate(now.getDate()-((now.getDay()+6)%7));week.setHours(0,0,0,0);let mins=records.filter(r=>r.date>=start).reduce((a,r)=>a+(r.minutes||0),0),wm=records.filter(r=>r.date>=week.getTime()).reduce((a,r)=>a+(r.minutes||0),0);$('todayTime').textContent=mins+'分';$('weekTime').textContent=Math.floor(wm/60)+'h '+wm%60+'m'}
+function renderNotes(){
+$('notesList').innerHTML='<h2>保存したメモ</h2>'+(notes.map(n=>`<div class="record"><div class="row between"><strong>${esc(n.title)}</strong><span><button class="ghost" onclick="editNote('${n.id}')">編集</button><button class="ghost" onclick="deleteNote('${n.id}')">削除</button></span></div><div class="meta">${esc(n.subject)}</div><div class="small" style="white-space:pre-wrap;margin-top:6px">${esc(n.body)}</div></div>`).join('')||'<div class="empty">メモはまだありません。</div>');
+$('homeKnowledge').innerHTML=notes.slice(0,3).map(n=>`<div class="record"><strong class="small">${esc(n.title)}</strong><div class="meta">${esc(n.subject)}</div></div>`).join('')||'<div class="empty">メモはまだありません。</div>';
+}
+function editNote(id){let n=notes.find(x=>x.id===id);if(!n)return;let title=prompt('タイトル',n.title);if(title===null)return;let subject=prompt('教科',n.subject);if(subject===null)return;let body=prompt('内容',n.body);if(body===null)return;n.title=title.trim()||n.title;n.subject=subject.trim()||n.subject;n.body=body;save();render()}
+function render(){renderTasks();renderRecords();renderStats();renderNotes();updateActiveTask();renderClock()}
+render();setInterval(()=>{if(running)renderClock()},500);
+</script>
+</body>
+</html>
